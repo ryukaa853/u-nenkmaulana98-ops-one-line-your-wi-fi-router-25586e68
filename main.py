@@ -17,13 +17,20 @@ LINE = (
 )
 
 
+__all__ = ["LINE", "validate", "main"]
+
+
 def validate(line: str) -> str:
+    if not isinstance(line, str):
+        raise TypeError(f"line must be str, got {type(line).__name__}")
     if not 1 <= len(line) <= 280:
         raise ValueError(f"line must be 1-280 chars, got {len(line)}")
-    if "\n" in line or "\r" in line:
-        raise ValueError("line must be a single line")
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in line):
+        raise ValueError("line must not contain tabs or control characters")
     if line != line.strip():
         raise ValueError("line must not have surrounding whitespace")
+    if "  " in line:
+        raise ValueError("line must not contain repeated spaces")
     return line
 
 
